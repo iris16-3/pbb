@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Big Brother — House Simulator</title>
+<style>
+:root{--bg:#101522;--panel:#191f2e;--panel2:#222b40;--panel3:#29344c;--line:#303b53;--text:#f3f5fb;--muted:#a3aec4;--accent:#7185ed;--accent2:#485cb9;--green:#54d6a2;--red:#ff7d8b;--gold:#f0c46b;--shadow:0 12px 32px #0003}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.48 Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial}button,input,select{font:inherit}button{border:0;border-radius:11px;padding:11px 14px;background:var(--accent2);color:white;font-weight:700;cursor:pointer}button:disabled{opacity:.4;cursor:not-allowed}button.secondary{background:var(--panel3);color:var(--text)}button.ghost{background:transparent;color:var(--muted);padding:8px}button.danger{background:#4b2934;color:#ffb2bb}button.small{padding:7px 10px;font-size:12px}.app{max-width:920px;min-height:100vh;margin:auto;padding:0 14px 105px}.top{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,#101522 82%,#101522e8);padding:13px 0 12px;border-bottom:1px solid #283147}.brandrow,.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.brand{font-size:15px;font-weight:900;letter-spacing:.08em}.seasonlabel{font-size:11px;color:var(--muted);margin-top:1px}.live{font-size:10px;font-weight:800;color:var(--green);background:#17392f;padding:4px 8px;border-radius:30px}.topstats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}.stat{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:9px 12px}.stat small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.07em}.stat strong{font-size:21px;line-height:1.35}.topactions{display:flex;gap:8px;margin-top:9px}.topactions button{flex:1;font-size:12px;padding:9px}.content{padding:17px 0 20px;min-height:400px}.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}.sectionhead h2{font-size:19px;margin:0}.sub{font-size:12px;color:var(--muted);margin-top:3px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:11px}.event{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:9px}.eventtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}.tag{font-size:10px;font-weight:800;letter-spacing:.04em;border-radius:30px;padding:4px 8px;background:#303c59;color:#cbd5ff}.tag.good{background:#183d32;color:var(--green)}.tag.bad{background:#482832;color:#ffabb4}.tag.gold{background:#44391f;color:var(--gold)}.eventtitle{font-weight:750;font-size:14px}.eventdesc{font-size:12px;color:#c1c9d9;margin:5px 0 8px}.impact{font-size:12px;font-weight:750}.goodtext{color:var(--green)}.badtext{color:var(--red)}.nextday{width:100%;padding:14px;background:linear-gradient(135deg,#596fd4,#394b9e);font-size:14px;margin-top:4px}.bottomnav{position:fixed;bottom:0;left:0;right:0;z-index:8;background:#171e2dF5;border-top:1px solid var(--line);backdrop-filter:blur(16px);padding:8px max(8px,calc((100vw - 920px)/2)) calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:1px}.navbtn{background:transparent;color:var(--muted);padding:6px 2px 5px;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9px;font-weight:650;min-width:0}.navbtn .ico{font-size:18px;line-height:1.2}.navbtn.active{background:#2b3550;color:#fff}.navbtn.active .ico{color:#aab8ff}.field{display:grid;gap:5px;margin:9px 0}.field label{font-size:11px;color:var(--muted);font-weight:750}.field input,.field select{width:100%;background:#111827;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.list{display:grid;gap:8px}.person{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:10px}.avatar{width:36px;height:36px;flex:none;border-radius:50%;display:grid;place-items:center;background:#35436a;color:#e4e9ff;font-weight:850}.personinfo{flex:1;min-width:0}.personinfo b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.personinfo small{font-size:11px;color:var(--muted)}.muted{color:var(--muted)}.tiny{font-size:11px;color:var(--muted)}.pill{display:inline-block;font-size:10px;padding:4px 8px;border-radius:20px;background:#303b54;color:#cbd4e8}.pill.green{background:#183d32;color:var(--green)}.pill.red{background:#482832;color:var(--red)}.pill.gold{background:#44391f;color:var(--gold)}.empty{text-align:center;color:var(--muted);padding:30px 12px;background:var(--panel);border:1px dashed var(--line);border-radius:14px}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions>*{flex:1}.divider{height:1px;background:var(--line);margin:13px 0}.score{font-size:19px;font-weight:850}.meter{height:8px;background:#30394e;border-radius:20px;overflow:hidden}.meter i{display:block;height:100%;background:var(--accent);border-radius:20px}.voteitem{margin:12px 0}.votehead{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px}.nomcard{background:#202a3e;border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}.nomcard p{font-size:12px;color:#c2cada;margin:5px 0}.modalbg{position:fixed;inset:0;background:#0009;z-index:20;display:grid;place-items:center;padding:16px}.modal{width:min(470px,100%);max-height:88vh;overflow:auto;background:#1a2233;border:1px solid #39445c;border-radius:17px;padding:18px;box-shadow:var(--shadow)}.modal h3{margin:0 0 12px}.modal .field input,.modal .field select{background:#101725}.toast{position:fixed;z-index:30;bottom:90px;left:50%;transform:translateX(-50%);background:#edf0fa;color:#20283a;padding:10px 15px;border-radius:30px;font-size:12px;font-weight:750;box-shadow:var(--shadow)}.hidden{display:none!important}.sessionrow{display:flex;align-items:center;gap:9px;padding:12px 0;border-bottom:1px solid var(--line)}.sessionrow:last-child{border:0}.sessionrow .grow{flex:1;min-width:0}.sessionrow b{display:block}.sessionrow small{color:var(--muted)}.confession{background:#222c41;border-radius:13px;padding:13px;margin:10px 0}.confession .pts{font-size:10px;color:var(--gold);font-weight:900;letter-spacing:.08em}.confession p{color:#c7cfde;font-size:12px;margin:7px 0 0}.relationshiprow{display:grid;grid-template-columns:1fr auto;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.relationshiprow:last-child{border:0}
+@media(min-width:700px){.app{padding-left:22px;padding-right:22px}.top{padding-top:18px}.content{max-width:760px;margin:auto}.bottomnav{padding-left:max(10px,calc((100vw - 760px)/2));padding-right:max(10px,calc((100vw - 760px)/2))}.navbtn{font-size:10px}.navbtn .ico{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+ <div class="brandrow between"><button class="ghost" id="homeBtn" aria-label="Go to Daily Events" style="text-align:left;padding:0"><div><div class="brand">BIG BROTHER</div><div class="seasonlabel" id="seasonName">NO ACTIVE SEASON</div></div></button><span class="live" id="liveState">● READY</span></div>
+ <div class="topstats"><div class="stat"><small>Current day</small><strong id="dayStat">—</strong></div><div class="stat"><small>Housemates</small><strong id="castStat">0</strong></div></div>
+ <div class="topactions"><button id="nextDayBtn" class="secondary">↻ &nbsp;Next Day</button><button id="managerBtn" class="secondary">▤ &nbsp;Season Manager</button></div>
+</header>
+<main class="content" id="screen"></main>
+</div>
+<nav class="bottomnav">
+ <button class="navbtn active" data-view="challenges"><span class="ico">🏆</span>Challenges</button>
+ <button class="navbtn" data-view="nominations"><span class="ico">☑</span>Nominations</button>
+ <button class="navbtn" data-view="housemates"><span class="ico">♙</span>Housemates</button>
+ <button class="navbtn" data-view="relationships"><span class="ico">♡</span>Relations</button>
+ <button class="navbtn" data-view="voting"><span class="ico">▥</span>Public Vote</button>
+ <button class="navbtn" data-view="finale"><span class="ico">👑</span>Finale</button>
+ <button class="navbtn" data-view="perception"><span class="ico">✦</span>Perception</button>
+ <button class="navbtn" data-view="history"><span class="ico">◷</span>History</button>
+</nav>
+<div id="modalRoot"></div><div id="toast" class="toast hidden"></div>
+<script>
+(()=>{
+"use strict";
+const KEY="bb_simulator_full_v3";
+let db=readDB(),view="events",toastTimer=null,revealIndex=0;
+const $=id=>document.getElementById(id);
+function readDB(){try{return JSON.parse(localStorage.getItem(KEY))||{sessions:[],active:null}}catch(e){return{sessions:[],active:null}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db))}
+function uid(p="x"){return p+"_"+Math.random().toString(36).slice(2,8)+Date.now().toString(36)}
+function esc(x=""){return String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function active(){return db.sessions.find(s=>s.id===db.active)||null}
+function cast(s=active()){return s?s.characters.filter(c=>!c.evicted):[]}
+function person(s,id){return s.characters.find(c=>c.id===id)}
+function name(s,id){return person(s,id)?.name||"Unknown"}
+function markedName(s,id){let c=person(s,id);return (c?.favorite?"★ ":"")+esc(c?.name||"Unknown")}
+function fmt(n){return Math.max(0,Math.round(n||0)).toLocaleString()}
+function notify(t){$("toast").textContent=t;$("toast").classList.remove("hidden");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.add("hidden"),2200)}
+function relLabel(v){return v>=76?"Extremely close":v>=51?"Good friends":v>=26?"Friendly":v>0?"Slightly positive":v===0?"Neutral":v>=-25?"Slightly negative":v>=-50?"Tense":v>=-75?"Enemies":"Strong dislike"}
+function clamp(v,min,max){return Math.max(min,Math.min(max,v))}
+function newSeason(n){return{id:uid("season"),name:n,day:0,ended:false,characters:[],events:[],challenges:[],immunity:null,nomination:null,eviction:null,history:[],finale:null,finalistCount:3,perceptionLabels:["Fan Favorite","Funny / Entertaining","Strategic Player","Underdog","Controversial","Villain","Genuine / Authentic","Misunderstood","Lovable","Dramatic","Boring / Invisible","House Leader","Social Butterfly","Complicated"]}}
+function setView(v){view=(view===v&&v!=="events")?"events":v;render()}
+function render(){
+ const s=active();$("seasonName").textContent=s?s.name:"SEASON MANAGER";$("dayStat").textContent=s?"DAY "+String(s.day).padStart(2,"0"):"—";$("castStat").textContent=s?cast(s).length:"0";$("liveState").textContent=s?(s.ended?"● ENDED":"● LIVE"):"● READY";$("liveState").style.color=s&&!s.ended?"var(--green)":"var(--muted)";
+ $("nextDayBtn").disabled=!s||s.ended||cast(s).length<2||!!(s.eviction&&!s.eviction.finalized&&s.eviction.day>=s.eviction.duration)||!!(s.finale?.stage==="voting"&&s.finale.day>=s.finale.duration);$("nextDayBtn").textContent=s&&((s.eviction&&!s.eviction.finalized)||s.finale?.stage==="voting")?"↻  Next Voting Day":"↻  Next Day";
+ document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
+ if(view==="history"){renderHistory(s);return}
+ if(view==="perception"){renderPerception(s);return}
+ if(view==="finale"){renderFinaleTab(s);return}
+ if(view==="manager"){renderManager();return}
+ const scr=$("screen");if(!s){scr.innerHTML=`<div class="empty"><div style="font-size:30px;margin-bottom:8px">⌂</div><b>No season selected</b><p>Create a season in Season Manager to begin.</p><button onclick="document.getElementById('managerBtn').click()">Open Season Manager</button></div>`;return}
+ if(view==="events")renderEvents(s);
+ if(view==="challenges")renderChallenges(s);
+ if(view==="nominations")renderNominations(s);
+ if(view==="housemates")renderHousemates(s);
+ if(view==="relationships")renderRelationships(s);
+ if(view==="voting")renderVoting(s);
+}
+function renderEvents(s){
+ let scr=$("screen"),log=s.events.find(e=>e.day===s.day),items=log?.items||[];
+ scr.innerHTML=`<div class="sectionhead"><div><h2>Daily Events</h2><div class="sub">Every housemate has one featured interaction each day.</div></div><span class="pill">${items.length} / ${cast(s).length} EVENTS</span></div>
+ ${items.length?items.map((e,i)=>`<article class="event"><div class="eventtop"><span class="tag ${e.delta>0?"good":e.delta<0?"bad":""}">${esc(e.category)}</span><span class="tiny">EVENT ${String(i+1).padStart(2,"0")}</span></div><div class="eventtitle">${markedName(s,e.actorId||s.characters.find(c=>c.name===e.actor)?.id)} ${esc(e.verb)} ${markedName(s,e.targetId||s.characters.find(c=>c.name===e.target)?.id)}.</div><div class="eventdesc">${esc(e.description)}</div><div class="impact ${e.delta>=0?"goodtext":"badtext"}">${e.delta>0?"+":""}${e.delta} relationship points ${e.mutual?"for both housemates":"for "+esc(e.actor)+" only"}</div>${e.fan!==0?`<div class="tiny ${e.fan>0?"goodtext":"badtext"}">${e.fan>0?"+":""}${fmt(Math.abs(e.fan))} fans for ${esc(e.actor)}</div>`:""}</article>`).join(""):`<div class="empty"><div style="font-size:28px">☀</div><b>Welcome to the house</b><p>Press Next Day to generate one interaction for every housemate.</p></div>`}
+ <div class="tiny" style="text-align:center;margin-top:8px">Daily events are generated once per active housemate.</div>`;
+}
+const interactions=[
+{cat:"SOCIAL",verb:"said hello to",delta:2,desc:"They exchanged friendly greetings.",mode:"mutual"},
+{cat:"FRIENDSHIP",verb:"hung out with",delta:4,desc:"They spent quality time together.",mode:"mutual"},
+{cat:"SOCIAL",verb:"had a conversation with",delta:2,desc:"They had a thoughtful conversation.",mode:"mutual"},
+{cat:"KINDNESS",verb:"helped",delta:5,desc:"They offered help when it was needed.",mode:"mutual"},
+{cat:"KINDNESS",verb:"complimented",delta:3,desc:"They gave a genuine compliment.",mode:"mutual"},
+{cat:"FRIENDSHIP",verb:"shared food with",delta:4,desc:"They shared a meal.",mode:"mutual"},
+{cat:"CONFLICT",verb:"argued with",delta:-6,desc:"A disagreement escalated into an argument.",mode:"mutual"},
+{cat:"GOSSIP",verb:"gossiped about",delta:-5,desc:"They talked about the other housemate behind their back.",mode:"oneway"},
+{cat:"IGNORED_FEELING",verb:"felt ignored by",delta:-4,desc:"They felt deliberately ignored.",mode:"oneway"},
+{cat:"CONFLICT",verb:"confronted",delta:-5,desc:"They confronted the other housemate about an unresolved issue.",mode:"mutual"},
+{cat:"FRIENDSHIP",verb:"shared a secret with",delta:5,desc:"They trusted each other with something personal.",mode:"mutual"},
+{cat:"LOYALTY",verb:"defended",delta:7,desc:"They stood up for the other housemate.",mode:"mutual"},
+{cat:"CONFLICT",verb:"disagreed with",delta:-3,desc:"They disagreed but kept the conversation civil.",mode:"mutual"},
+{cat:"SOCIAL",verb:"invited",delta:3,desc:"They invited the other housemate to spend time together.",mode:"mutual"},
+{cat:"BETRAYAL",verb:"exposed a secret about",delta:-9,desc:"They revealed something the other housemate had trusted them to keep private.",mode:"oneway"},
+{cat:"FRIENDSHIP",verb:"comforted",delta:6,desc:"They offered comfort during a difficult moment.",mode:"mutual"},
+{cat:"STRATEGY",verb:"discussed the game with",delta:1,desc:"They talked about possible strategies.",mode:"mutual"},
+{cat:"APOLOGY",verb:"apologized to",delta:7,desc:"They sincerely apologized and tried to make things right.",mode:"mutual"},
+{cat:"RECONCILIATION",verb:"made peace with",delta:9,desc:"They put their pride aside and began rebuilding trust.",mode:"mutual"},
+{cat:"MISUNDERSTANDING",verb:"misunderstood",delta:-2,desc:"A small misunderstanding caused some hurt feelings.",mode:"oneway"},
+{cat:"JEALOUSY",verb:"felt jealous of",delta:-4,desc:"They privately felt jealous of the other housemate.",mode:"oneway"},
+{cat:"SUPPORT",verb:"checked in on",delta:4,desc:"They noticed the other housemate was struggling and checked in.",mode:"mutual"},
+{cat:"BETRAYAL",verb:"broke a promise to",delta:-7,desc:"They failed to keep a promise, damaging trust.",mode:"mutual"},
+{cat:"LOYALTY",verb:"kept a secret for",delta:5,desc:"They protected a confidence instead of sharing it.",mode:"mutual"},
+{cat:"CONFLICT",verb:"made a hurtful remark to",delta:-5,desc:"A careless remark hurt the other housemate.",mode:"oneway"},
+{cat:"FRIENDSHIP",verb:"laughed and reminisced with",delta:4,desc:"They remembered a good moment and grew closer.",mode:"mutual"},
+{cat:"FRIENDSHIP",verb:"invited to join a group activity",delta:4,desc:"They made an effort to include the other housemate.",mode:"mutual"},
+{cat:"CONFLICT",verb:"refused to share a chore with",delta:-3,desc:"A disagreement over house duties caused tension.",mode:"mutual"},
+{cat:"APOLOGY",verb:"admitted they were wrong to",delta:6,desc:"They admitted their mistake and tried to repair the damage.",mode:"mutual"},
+{cat:"SUPPORT",verb:"encouraged",delta:5,desc:"They encouraged the other housemate after a difficult day.",mode:"mutual"},
+{cat:"JEALOUSY",verb:"quietly resented",delta:-3,desc:"They privately resented the attention the other housemate received.",mode:"oneway"},
+{cat:"LOYALTY",verb:"chose to stand beside",delta:6,desc:"They stayed beside the other housemate when others disagreed.",mode:"mutual"},
+{cat:"MISUNDERSTANDING",verb:"took a comment the wrong way from",delta:-3,desc:"A comment was misunderstood and caused hurt feelings.",mode:"oneway"},
+{cat:"RECONCILIATION",verb:"decided to give another chance to",delta:6,desc:"They chose to move forward and give the relationship another chance.",mode:"mutual"},
+{cat:"STRATEGY",verb:"questioned the game plan of",delta:-2,desc:"They questioned the other housemate's strategy, creating some tension.",mode:"mutual"},
+{cat:"FRIENDSHIP",verb:"shared a funny moment with",delta:3,desc:"They shared a laugh that lifted the mood.",mode:"mutual"},
+{cat:"CONFLICT",verb:"accused of being two-faced",delta:-7,desc:"They accused the other housemate of being insincere.",mode:"mutual"}
+];
+function weightedPick(items,weights){
+ let total=weights.reduce((a,b)=>a+b,0),roll=Math.random()*total;
+ for(let i=0;i<items.length;i++){roll-=weights[i];if(roll<=0)return items[i]}
+ return items[items.length-1];
+}
+function fanChangeFor(c,action,delta){
+ let base=action.cat==="KINDNESS"||action.cat==="LOYALTY"||action.cat==="SUPPORT"?1:
+  ["BETRAYAL","GOSSIP","CONFLICT","JEALOUSY"].includes(action.cat)?-1:0;
+ if(!base)return 0;
+ let magnitude=weightedPick([200,500,900,1500,2500,4000,6500],[12,20,24,22,15,6,1]);
+ let charisma=c.trait==="Charismatic"?1.35:1,manip=c.trait==="Manipulative"&&base<0?1.2:1;
+ let swing=.65+Math.random()*.8;
+ let change=Math.round(magnitude*charisma*manip*swing)*base;
+ // A public reaction can be unpredictable: even a good deed can be misunderstood.
+ if(Math.random()<.08)change*=-1;
+ return change;
+}
+function generateDailyHouseEvents(s,dayNumber){
+ let people=cast(s),items=[],actors=[...people].sort(()=>Math.random()-.5);
+ actors.forEach(a=>{
+  let others=people.filter(x=>x.id!==a.id);
+  let b=weightedPick(others,others.map(x=>{
+   let r=a.relationships[x.id]||0;
+   return 1+Math.max(0,-r)/22; // troubled pairs are more likely to cross paths
+  }));
+  let rel=a.relationships[b.id]||0,personality=a.trait;
+  let pool=interactions.map(action=>{
+   let w=1;
+   if(rel<=-50&&action.delta<0)w*=2.8;
+   else if(rel<=-20&&action.delta<0)w*=1.8;
+   if(rel>=45&&action.delta>0)w*=1.8;
+   if(rel<=-25&&["APOLOGY","RECONCILIATION","SUPPORT"].includes(action.cat))w*=1.35; // repair remains possible
+   if(rel>=35&&action.delta<0)w*=.7; // friends can still clash
+   if(personality==="Hot-tempered"&&action.delta<0)w*=2.2;
+   if(personality==="Friendly"&&action.delta>0)w*=1.8;
+   if(personality==="Loyal"&&["LOYALTY","SUPPORT","APOLOGY"].includes(action.cat))w*=2.1;
+   if(personality==="Strategic"&&["STRATEGY","GOSSIP","BETRAYAL"].includes(action.cat))w*=1.9;
+   if(personality==="Manipulative"&&["GOSSIP","BETRAYAL","JEALOUSY"].includes(action.cat))w*=2.0;
+   if(personality==="Introverted"&&["CONFLICT","GOSSIP"].includes(action.cat))w*=.75;
+   if(personality==="Charismatic"&&["SOCIAL","FRIENDSHIP","SUPPORT","KINDNESS"].includes(action.cat))w*=1.5;
+   if(personality==="Competitive"&&["STRATEGY","JEALOUSY","CONFLICT"].includes(action.cat))w*=1.45;
+   if(["APOLOGY","RECONCILIATION"].includes(action.cat)&&rel>-5)w*=.55;
+   return w;
+  });
+  let action=weightedPick(interactions,pool),delta=action.delta;
+  if(personality==="Hot-tempered"&&delta<0)delta-=2;
+  if(personality==="Friendly"&&delta>0)delta+=1;
+  if(personality==="Loyal"&&["LOYALTY","SUPPORT","APOLOGY"].includes(action.cat))delta+=2;
+  let mutual=action.mode==="mutual";
+  a.relationships[b.id]=clamp((a.relationships[b.id]||0)+delta,-100,100);
+  if(mutual)b.relationships[a.id]=clamp((b.relationships[a.id]||0)+delta,-100,100);
+  // A sincere apology can soften old resentment on both sides, but never forces reconciliation.
+  if(action.cat==="APOLOGY"||action.cat==="RECONCILIATION"){
+   a.relationships[b.id]=clamp(a.relationships[b.id]+2,-100,100);
+   b.relationships[a.id]=clamp(b.relationships[a.id]+(Math.random()<.72?2:-2),-100,100);
+  }
+  let fan=fanChangeFor(a,action,delta);
+  let rep=ensureReputation(a),repFactor=1+clamp(rep.score/100,-.35,.55);
+  fan=Math.round(fan*repFactor);a.fans=Math.max(0,a.fans+fan);
+  a.memory.push({day:s.day,target:b.id,delta,cat:action.cat,verb:action.verb,mutual});
+  if(mutual)b.memory.push({day:s.day,target:a.id,delta,cat:action.cat,verb:"was involved in "+action.verb,mutual:true});
+  items.push({category:action.cat,actor:a.name,target:b.name,actorId:a.id,targetId:b.id,verb:action.verb,description:action.desc,delta,fan,mutual});
+ });
+ let groupEvent=generateGroupInteraction(s,dayNumber);
+ if(groupEvent)items.push(groupEvent);
+ s.events.push({day:dayNumber,items});updatePerceptions(s,items);
+ s.history.push({day:dayNumber,type:"Daily events",summary:(items.length-1)+" individual interactions and "+(groupEvent?"one group interaction":"no group interaction")+" took place."});
+}
+function advanceDay(){
+ let s=active();if(!s||s.ended||cast(s).length<2)return;
+ s.day++;generateDailyHouseEvents(s,s.day);
+ save();render();notify("Day "+s.day+": "+cast(s).length+" housemate interactions generated.");
+}
+function renderChallenges(s){
+ let scr=$("screen");scr.innerHTML=`<div class="sectionhead"><div><h2>Challenges</h2><div class="sub">Competition results and immunity.</div></div></div>
+ <div class="grid2"><button onclick="runChallenge('regular')" ${s.ended||cast(s).length<2?"disabled":""}>🏆 Regular Challenge</button><button onclick="runChallenge('saving')" ${s.ended||cast(s).length<2?"disabled":""}>🛡 Saving Challenge</button></div>
+ ${s.immunity?`<div class="panel" style="margin-top:12px"><span class="pill green">IMMUNE</span><div style="font-weight:800;margin-top:6px">${esc(person(s,s.immunity)?.name||"Housemate")}</div><div class="tiny">Protected from the next nomination.</div></div>`:""}
+ <div class="divider"></div><h2>Challenge history</h2>${s.challenges.length?[...s.challenges].reverse().map(c=>`<div class="event"><div class="eventtop"><span class="tag ${c.kind==="saving"?"gold":"good"}">${c.kind==="saving"?"SAVING CHALLENGE":"REGULAR CHALLENGE"}</span><span class="tiny">DAY ${c.day}</span></div><b>${esc(c.winner)}</b> won with ${c.score} points.${c.kind==="saving"?'<div class="impact goodtext">Immunity awarded</div>':`<div class="tiny">Relationship reward: +${c.reward} toward each remaining housemate.</div>`}<div class="divider"></div>${c.scores.map(x=>`<div class="votehead"><span>${esc(x.name)}</span><b>${x.score}</b></div><div class="meter"><i style="width:${x.score}%"></i></div>`).join("")}</div>`).join(""):`<div class="empty">No challenges have been held yet.</div>`}`;
+}
+window.runChallenge=function(kind){
+ let s=active();if(!s||s.ended)return;let results=cast(s).map(c=>{let traitBonus=c.trait==="Competitive"?15:c.trait==="Strategic"?8:c.trait==="Charismatic"?5:c.trait==="Introverted"?-2:0;let morale=(Object.values(c.relationships||{}).reduce((a,b)=>a+b,0)/Math.max(1,Object.keys(c.relationships||{}).length))/12;let pressure=c.trait==="Hot-tempered"?(Math.random()<.35?-8:2):0;return{id:c.id,name:c.name,score:clamp(Math.round(30+Math.random()*52+traitBonus+morale+pressure),1,100)}}).sort((a,b)=>b.score-a.score);
+ let winner=person(s,results[0].id),reward=kind==="regular"?3:0;
+ if(kind==="saving")s.immunity=winner.id;else cast(s).filter(c=>c.id!==winner.id).forEach(c=>winner.relationships[c.id]=clamp((winner.relationships[c.id]||0)+reward,-100,100));
+ s.challenges.push({day:s.day,kind,winner:winner.name,score:results[0].score,reward,scores:results});
+ winner.fans=Math.max(0,winner.fans+Math.round(500+Math.random()*1800));
+ ensureReputation(winner).score=clamp(ensureReputation(winner).score+3,-100,100);
+ updatePerceptions(s,[{category:"CHALLENGE",actorId:winner.id,delta:3}]);s.history.push({day:s.day,type:kind==="saving"?"Saving challenge":"Regular challenge",summary:winner.name+" won."});save();render();notify(winner.name+" won the "+(kind==="saving"?"saving challenge and immunity!":"challenge!"));
+}
+function renderNominations(s){
+ // Once every eviction result has been revealed, automatically prepare the nomination setup for the next round.
+ // Keep the previous round intact until the reveal sequence is fully completed.
+ let completedReveal=!!(s.eviction?.finalized&&Array.isArray(s.eviction.results)&&(s.eviction.revealIndex||0)>=s.eviction.results.length);
+ if(completedReveal){
+  s.nomination=null;
+  s.eviction=null;
+  save();
+ }
+ let n=s.nomination,scr=$("screen");
+ if(!n){let eligible=cast(s).filter(c=>c.id!==s.immunity).length,possible=Math.max(2,cast(s).length-(s.immunity?1:0));
+ scr.innerHTML=`<div class="sectionhead"><div><h2>Nominations</h2><div class="sub">Set the eviction format before housemates reveal their nominations.</div></div></div>
+ <div class="panel"><b>How nominations work</b><p class="tiny">Every eligible housemate independently gives 2 points to one housemate and 1 point to another. Relationships, recent events, alliances, personality and strategy influence their decisions. You do not choose their nominations.</p>${s.immunity?`<span class="pill green">IMMUNE: ${esc(person(s,s.immunity)?.name||"")}</span>`:""}</div>
+ <div class="panel"><h3 style="margin:0 0 6px">Set the eviction format</h3><p class="tiny" style="margin:0 0 12px">Choose how many housemates with the highest nomination points will face the public vote, and how many will be evicted.</p>
+ <div class="grid2"><div class="field"><label>Housemates up for eviction</label><input id="nomCount" type="number" inputmode="numeric" min="2" max="${possible}" value="${Math.min(6,possible)}"><small class="tiny">Choose 2–${possible}</small></div><div class="field"><label>Number to be evicted</label><input id="evictCount" type="number" inputmode="numeric" min="1" max="${Math.min(6,possible)}" value="1"><small class="tiny" id="evictRange">Choose 1–${Math.min(6,possible)}</small></div></div>
+ <div class="field"><label>Public voting duration (days)</label><input id="voteDuration" type="number" inputmode="numeric" min="1" max="14" value="3"></div></div>
+ <button style="width:100%" onclick="startNominations()" ${s.ended||eligible<2||cast(s).length<3?"disabled":""}>START NOMINATIONS</button>
+ <p class="tiny" style="margin-top:9px">These settings are applied after the nomination points are tallied.</p>`;return}
+ if(!n.complete){
+  let voter=person(s,n.voters[n.index]);
+  let current=n.ballots[n.index];
+  scr.innerHTML=`<div class="sectionhead"><div><h2>Nomination Room</h2><div class="sub">Housemates reveal their decisions one by one</div></div><span class="pill gold">${n.index+1} / ${n.voters.length}</span></div>
+  <div class="panel"><div class="tiny">CURRENTLY VOTING · HOUSEMATE ${n.index+1} OF ${n.voters.length}</div><div style="font-size:23px;font-weight:850;margin:5px 0">${voter?markedName(s,voter.id):"Housemate"}</div><div class="tiny">These are ${esc(voter?.name||"their")}’s nominations.</div></div>
+  ${current?`<div class="confession"><div class="pts">2 NOMINATION POINTS</div><b>${markedName(s,current.choices[0].id)}</b><p>${esc(current.choices[0].reason)}</p></div><div class="confession"><div class="pts">1 NOMINATION POINT</div><b>${markedName(s,current.choices[1].id)}</b><p>${esc(current.choices[1].reason)}</p></div>`:""}
+  <button style="width:100%" onclick="advanceNomination()">${n.index===n.voters.length-1?"VIEW NOMINATION RESULTS":"NEXT HOUSEMATE →"}</button>`;
+  return;
+ }
+ scr.innerHTML=`<div class="sectionhead"><div><h2>Nomination Results</h2><div class="sub">Final points received by each housemate.</div></div><span class="pill green">COMPLETE</span></div>
+ ${n.tally.map(x=>`<div class="voteitem"><div class="votehead"><b>${markedName(s,x.id)}</b><b>${x.points} points</b></div><div class="meter"><i style="width:${Math.max(4,x.points/n.maxPoints*100)}%"></i></div></div>`).join("")}
+ <div class="panel"><b>Eviction format selected</b><p class="tiny">${n.nomineeCount} housemates will face the public vote. ${n.evictCount} housemate(s) will be evicted. Voting lasts ${n.voteDuration} day(s).</p></div>
+ <button style="width:100%" onclick="openPublicVote()">CONFIRM NOMINEES & START PUBLIC VOTING</button>`;
+}
+window.startNominations=function(){
+ let s=active();if(!s||s.ended)return;
+ let voters=cast(s),possible=Math.max(2,cast(s).length-(s.immunity?1:0));
+ if(voters.length<2||cast(s).length<3)return notify("At least three eligible housemates are needed.");
+ let nomineeCount=clamp(parseInt($("nomCount")?.value)||2,2,possible);
+ let evictCount=clamp(parseInt($("evictCount")?.value)||1,1,nomineeCount);
+ let voteDuration=clamp(parseInt($("voteDuration")?.value)||3,1,14);
+ s.eviction=null;
+ s.nomination={voters:voters.map(c=>c.id),index:0,revealed:false,ballots:[],complete:false,tally:[],nomineeCount,evictCount,voteDuration};
+ let first=person(s,s.nomination.voters[0]),choices=chooseNominees(s,first);
+ if(choices)s.nomination.ballots.push({voter:first.id,choices});
+ save();render();
+}
+function chooseNominees(s,voter){
+ let candidates=cast(s).filter(c=>c.id!==voter.id&&c.id!==s.immunity);
+ let scored=candidates.map(c=>{
+  let r=voter.relationships[c.id]||0,reverse=c.relationships[voter.id]||0;
+  let recent=voter.memory.filter(m=>m.target===c.id&&m.day>=s.day-5).reduce((sum,m)=>sum+m.delta,0);
+  let recentPositive=voter.memory.filter(m=>m.target===c.id&&m.day>=s.day-5&&m.delta>0).reduce((sum,m)=>sum+m.delta,0);
+  let recentNegative=voter.memory.filter(m=>m.target===c.id&&m.day>=s.day-5&&m.delta<0).reduce((sum,m)=>sum+m.delta,0);
+  let strategic=0;
+  // Housemates only use what they can observe inside the house, never public fan popularity.
+  if(voter.trait==="Strategic")strategic+=(c.trait==="Competitive"?5:0)+(recentPositive>7?3:0);
+  if(voter.trait==="Competitive"&&c.trait==="Competitive")strategic+=7;
+  if(voter.trait==="Manipulative")strategic+=(reverse>25?4:0)+(recentPositive>6?3:0);
+  if(voter.trait==="Loyal"&&r>25)strategic-=9;
+  if(voter.trait==="Friendly"&&r>15)strategic-=5;
+  if(voter.trait==="Hot-tempered"&&r<0)strategic+=9;
+  if(voter.trait==="Introverted"&&r< -30)strategic+=3;
+  if(voter.trait==="Charismatic"&&r>30)strategic-=2;
+  let score=(-r*1.3)+(-recent*1.45)+strategic+(recentNegative< -5?5:0)+(reverse< -35&&r>10?4:0)+(Math.random()-.5)*20;
+  return{id:c.id,score,recent,r,reverse,recentPositive,recentNegative};
+ }).sort((a,b)=>b.score-a.score);
+ let first=scored[0],second=scored[1];if(!first||!second)return null;
+ let reason=(x,points)=>{
+  if(x.recentNegative< -4)return "What happened between us recently is still bothering me, and I cannot ignore it.";
+  if(x.r< -35)return "I do not feel comfortable around them, and I do not trust them.";
+  if(x.r< -12)return "There is tension between us, and I think it is better to be honest about it.";
+  if(x.reverse< -30&&x.r>15)return "I feel they have been distant with me, and I do not know if I can rely on them.";
+  if(voter.trait==="Competitive"&&person(s,x.id)?.trait==="Competitive")return "We are both competitive, and I see them as a serious challenge in this house.";
+  if(voter.trait==="Strategic"||voter.trait==="Manipulative")return "I have to think carefully about the alliances and decisions being made inside this house.";
+  if(x.r>35)return "This is difficult because we are close, but I have to make a decision for my own game.";
+  if(x.recentPositive>5)return "Even though we have shared good moments, I am unsure whether our connection is strong enough.";
+  return points===2?"I have not built a strong connection with them, and I think our paths in the house are different.":"I am making a difficult personal decision based on how we interact in the house.";
+ };
+ return[{id:first.id,points:2,reason:reason(first,2)},{id:second.id,points:1,reason:reason(second,1)}];
+}
+function averageFans(s){let a=cast(s);return a.reduce((n,c)=>n+c.fans,0)/Math.max(1,a.length)}
+window.advanceNomination=function(){
+ let s=active(),n=s?.nomination;if(!n||n.complete)return;
+ if(n.index<n.voters.length-1){
+  n.index++;
+  let voter=person(s,n.voters[n.index]),choices=chooseNominees(s,voter);
+  if(choices)n.ballots.push({voter:voter.id,choices});
+ }else{
+  let tally={};n.ballots.forEach(b=>b.choices.forEach(c=>tally[c.id]=(tally[c.id]||0)+c.points));
+  n.tally=Object.entries(tally).map(([id,points])=>({id,points})).sort((a,b)=>b.points-a.points);
+  n.maxPoints=Math.max(1,...n.tally.map(x=>x.points));n.complete=true;
+  if(s.immunity){n.immuneHousemate=s.immunity;s.immunity=null;}
+  s.history.push({day:s.day,type:"Nominations",summary:"Housemates completed their nominations."});
+ }
+ save();render();
+}
+window.openPublicVote=function(){
+ let s=active(),n=s?.nomination;if(!n?.complete)return;
+ let count=clamp(n.nomineeCount||2,2,n.tally.length);
+ let evict=clamp(n.evictCount||1,1,count);
+ let duration=clamp(n.voteDuration||3,1,14);
+ let nominees=n.tally.slice(0,count).map(x=>x.id);
+ let voteData=calculateVotes(s,nominees);s.eviction={nominees,evictCount:evict,duration,day:1,finalized:false,voteCounts:voteData.counts,percentages:voteData.percentages};
+ s.history.push({day:s.day,type:"Public voting",summary:nominees.length+" housemates nominated for eviction."});save();setView("voting");
+}
+function calculateVotes(s,nominees){
+ let raw=nominees.map(id=>{
+  let nominee=person(s,id),support=nominee.fans*(.55+Math.random()*.2);
+  s.characters.filter(c=>c.id!==id&&!nominees.includes(c.id)).forEach(fanbase=>{
+   let r=fanbase.relationships[id]||0;
+   let chance=clamp(.35+r/180,.08,.85);
+   if(Math.random()<chance)support+=fanbase.fans*(.035+Math.random()*.07);
+  });
+  return Math.max(1,support*(.92+Math.random()*.16));
+ });
+ let total=raw.reduce((a,b)=>a+b,0),counts=raw.map(x=>Math.max(1,Math.round(x)));
+ let countTotal=counts.reduce((a,b)=>a+b,0);return {counts,percentages:counts.map(x=>x/countTotal*100)};
+}
+function updatePublicVote(s){let v=s.eviction;if(!v||v.finalized)return;let old=(v.voteCounts||v.percentages).map(x=>Math.max(1,Math.round(x*(.985+Math.random()*.03))));let total=old.reduce((a,b)=>a+b,0);v.voteCounts=old;v.percentages=old.map(x=>x/total*100)}
+window.startNextRound=function(){let s=active();if(!s||!s.eviction?.finalized)return;s.nomination=null;s.eviction=null;save();render();notify("Ready for the next nomination round.")};
+function renderVoting(s){
+ let v=s.eviction,scr=$("screen");if(!v){
+  if(s.finale){renderFinale(s);return}
+  let remaining=cast(s).length;
+  scr.innerHTML=`<div class="sectionhead"><div><h2>Public Voting & Finale</h2><div class="sub">The public decides who stays, then crowns the winner.</div></div></div>
+  <div class="panel"><b>No active public vote</b><p class="tiny">Regular public voting and the finale have separate tabs. Open the Finale tab to configure finalists and start the grand finale.</p><button style="width:100%" onclick="setView('finale')">OPEN FINALE SETUP</button></div>`;
+  return;
+ }
+ if(v.finalized){
+  if(v.revealIndex==null)v.revealIndex=0;
+  if(v.revealIndex<v.results.length){
+   let r=v.results[v.revealIndex];
+   scr.innerHTML=`<div class="sectionhead"><div><h2>Eviction Night</h2><div class="sub">Housemates are being revealed one by one.</div></div><span class="pill gold">${v.revealIndex+1} / ${v.results.length}</span></div><div class="panel" style="text-align:center;padding:28px 16px"><div class="tiny">THE PUBLIC HAS DECIDED</div><div style="font-size:26px;font-weight:900;margin:16px 0">${markedName(s,r.id)}</div><span class="pill ${r.evicted?"red":"green"}">${r.evicted?"EVICTED":"SAFE"}</span><div class="score">${fmt(r.votes)} votes · ${r.pct.toFixed(1)}%</div></div><button style="width:100%" onclick="revealNextEviction()">${v.revealIndex===v.results.length-1?"SHOW FINAL EVICTION RESULT":"NEXT HOUSEMATE →"}</button>`;return;
+  }
+  scr.innerHTML=`<div class="sectionhead"><div><h2>Eviction Results</h2><div class="sub">The full result of the public vote.</div></div><span class="pill">FINAL</span></div>${v.results.map(r=>`<div class="event"><div class="eventtop"><b>${markedName(s,r.id)}</b><span class="pill ${r.evicted?"red":"green"}">${r.evicted?"EVICTED":"SAFE"}</span></div><div class="score">${fmt(r.votes)} votes · ${r.pct.toFixed(1)}%</div></div>`).join("")}<div class="panel" style="margin-top:14px"><b>Finale setup</b><p class="tiny">Configure your finalist count here after the eviction round is complete. Evicted housemates' fanbases continue voting in public and finale votes.</p><div class="field"><label>Number of finalists</label><input id="finalistCount" type="number" min="2" max="${Math.max(2,cast(s).length)}" value="${Math.min(s.finalistCount||3,cast(s).length)}"></div><button style="width:100%" onclick="beginFinale()" ${cast(s).length<2||s.ended?"disabled":""}>BEGIN FINALE</button></div><button class="secondary" style="width:100%;margin-top:10px" onclick="startNextRound()">START NEXT NOMINATION ROUND</button>`;return;
+ }
+ let total=v.voteCounts?.reduce((a,b)=>a+b,0)||0;
+ scr.innerHTML=`<div class="sectionhead"><div><h2>Public Voting</h2><div class="sub">Anonymous voting results · ${v.day} of ${v.duration} days</div></div><span class="pill green">OPEN</span></div><div class="panel"><b>Who do you want to save?</b><p class="tiny">Votes include participating fans of nominees and supporters of other housemates.</p><div class="tiny"><b>${fmt(total)}</b> simulated votes counted so far.</div></div>${v.nominees.map((id,i)=>`<div class="voteitem"><div class="votehead"><b>Nominee ${String.fromCharCode(65+i)}</b><b>${fmt(v.voteCounts?.[i]||0)} votes · ${v.percentages[i].toFixed(1)}%</b></div><div class="meter"><i style="width:${v.percentages[i]}%"></i></div></div>`).join("")}<div class="divider"></div><button style="width:100%" onclick="finalizeVote()" ${v.day<v.duration?"disabled":""}>FINALIZE & REVEAL</button>`;
+}
+window.revealNextEviction=function(){let s=active(),v=s?.eviction;if(!v?.finalized)return;v.revealIndex=(v.revealIndex||0)+1;if(v.revealIndex>=v.results.length){v.results.filter(r=>r.evicted).forEach(r=>{let c=person(s,r.id);if(c)c.evicted=true})}save();render()};
+window.advanceVoteDay=function(){
+ let s=active();
+ if(s?.finale?.stage==="voting"){
+  let f=s.finale;if(f.day>=f.duration)return;
+  s.day++;f.day++;
+  f.counts=f.counts.map((x,i)=>Math.max(1,Math.round(x*(.88+Math.random()*.24)+(s.characters.reduce((sum,c)=>sum+(c.fans||0),0)*.00035)*(Math.random()*.5))));
+  let total=f.counts.reduce((a,b)=>a+b,0)||1;f.percentages=f.counts.map(x=>x/total*100);
+  generateDailyHouseEvents(s,s.day);save();render();notify("Finale voting day "+f.day+" of "+f.duration+".");return;
+ }
+ let v=s?.eviction;
+ if(!s||!v||v.finalized||v.day>=v.duration)return;
+ // A voting day is also a season day; both counters advance together.
+ s.day++;v.day++;generateDailyHouseEvents(s,s.day);updatePublicVote(s);
+ s.history.push({day:s.day,type:"Public voting day",summary:"Public voting continued (day "+v.day+" of "+v.duration+")."});
+ save();render();notify("Season advanced to Day "+s.day+" · Public voting day "+v.day+". House interactions generated.");
+};
+window.finalizeVote=function(){
+ let s=active(),v=s?.eviction;if(!v||v.finalized||v.day<v.duration)return;
+ let counts=v.voteCounts||v.percentages.map(p=>Math.round(p*100)),total=counts.reduce((a,b)=>a+b,0)||1;
+ let results=v.nominees.map((id,i)=>({id,name:name(s,id),votes:counts[i],pct:counts[i]/total*100})).sort((a,b)=>b.pct-a.pct);
+ let evicted=results.slice(-v.evictCount).map(x=>x.id);results.forEach(r=>r.evicted=evicted.includes(r.id));
+ v.results=results;v.finalized=true;v.revealIndex=0;
+ results.forEach(r=>{let c=person(s,r.id);if(c){let rep=ensureReputation(c);rep.score=clamp(rep.score+(r.evicted?-2:2),-100,100);}});
+ s.history.push({day:s.day,type:"Eviction",summary:results.filter(x=>x.evicted).map(x=>x.name).join(", ")+" evicted."});save();render();
+};
+function renderHousemates(s){
+ let scr=$("screen");scr.innerHTML=`<div class="sectionhead"><div><h2>Housemates</h2><div class="sub">Build and manage your season's cast.</div></div><span class="pill">${cast(s).length} IN HOUSE</span></div>
+ ${!s.ended?`<div class="panel"><b>Add housemates</b><div class="sub">Create a character yourself or quickly generate a random housemate.</div><div class="actions" style="margin-top:12px"><button onclick="openAddCharacter()">＋ Add manually</button><button class="secondary" onclick="quickAddCharacter()">✦ Quick add random</button></div></div>`:`<div class="panel"><span class="pill">SEASON ENDED</span><p class="tiny">This season is archived. Its cast can still be viewed.</p></div>`}
+ ${cast(s).length?`<div class="list">${cast(s).map(c=>`<div class="person"><div class="avatar">${esc(c.name.charAt(0).toUpperCase())}</div><div class="personinfo"><b>${c.favorite?"★ ":""}${esc(c.name)}</b><small>${esc(c.trait)} · ${fmt(c.fans)} fans</small></div><button class="small secondary" onclick="toggleFavorite('${c.id}')">${c.favorite?"★":"☆"}</button><button class="small secondary" onclick="profile('${c.id}')">Info</button>${!s.ended?`<button class="small secondary" onclick="editCharacter('${c.id}')">Edit</button><button class="small" style="background:#482832;color:#ffb2bb" onclick="deleteCharacter('${c.id}')">×</button>`:""}</div>`).join("")}</div>`:`<div class="empty"><div style="font-size:26px;margin-bottom:7px">♙</div><b>No housemates yet</b><p>Add characters manually or use Quick add random to fill your cast.</p></div>`}
+ ${s.characters.some(c=>c.evicted)?`<div class="divider"></div><h3>Evicted housemates</h3>${s.characters.filter(c=>c.evicted).map(c=>`<div class="person"><div class="avatar">✓</div><div class="personinfo"><b>${c.favorite?"★ ":""}${esc(c.name)}</b><small>Evicted · ${fmt(c.fans)} fans</small></div><button class="small secondary" onclick="toggleFavorite('${c.id}')">${c.favorite?"★":"☆"}</button><button class="small secondary" onclick="profile('${c.id}')">Info</button><span class="pill">Archived</span></div>`).join("")}`:""}`;
+}
+window.openAddCharacter=function(){showModal(`<h3>Add housemate</h3><div class="field"><label>Name</label><input id="charName" placeholder="Housemate name"></div><div class="field"><label>Personality</label><select id="charTrait">${traits.map(t=>`<option>${t}</option>`).join("")}</select></div><div class="field"><label>Starting fans</label><input id="charFans" type="number" value="10000" min="0"></div><button style="width:100%" onclick="saveNewCharacter()">Add housemate</button>`)}
+const traits=["Friendly","Strategic","Competitive","Hot-tempered","Introverted","Loyal","Charismatic","Manipulative"];
+window.saveNewCharacter=function(){let s=active(),n=$("charName").value.trim();if(!n)return notify("Enter a name.");if(s.characters.some(c=>c.name.toLowerCase()===n.toLowerCase()))return notify("That name is already in use.");s.characters.push({id:uid("char"),name:n,trait:$("charTrait").value,fans:Math.max(0,Number($("charFans").value)||0),relationships:{},memory:[],evicted:false});save();closeModal();render();notify("Housemate added.")};
+const randomFirstNames=["Alex","Jordan","Taylor","Morgan","Riley","Cameron","Avery","Jamie","Dylan","Casey","Skyler","Quinn","Samantha","Chloe","Isabella","Mia","Ethan","Liam","Noah","Lucas","Gabriel","Zoe","Nina","Caleb","Adrian","Jasmine","Kiara","Theo","Elena","Marcus","Bianca","Rafael","Amara","Sofia","Daniel","Nathan","Leah","Mason","Aiden","Talia"];
+const randomLastNames=["Reyes","Santos","Cruz","Mendoza","Garcia","Rivera","Bennett","Brooks","Carter","Collins","Morgan","Parker","Hayes","Flores","Torres","Ramirez","Mitchell","Bautista","Castillo","Young","Ward","Price","Davis","Lopez","Foster","James","Diaz","Coleman","Wright","Anderson"];
+window.quickAddCharacter=function(){
+ let s=active();if(!s||s.ended)return;
+ if(cast(s).length>=30)return notify("The house is full (30 housemates maximum).");
+ let availableTraits=traits;
+ let candidate="",attempt=0;
+ do{candidate=randomFirstNames[Math.floor(Math.random()*randomFirstNames.length)]+" "+randomLastNames[Math.floor(Math.random()*randomLastNames.length)];attempt++}while(s.characters.some(c=>c.name.toLowerCase()===candidate.toLowerCase())&&attempt<100);
+ if(s.characters.some(c=>c.name.toLowerCase()===candidate.toLowerCase()))candidate+=" "+(s.characters.length+1);
+ let trait=availableTraits[Math.floor(Math.random()*availableTraits.length)];
+ s.characters.push({id:uid("char"),name:candidate,trait,fans:10000,relationships:{},memory:[],evicted:false});
+ save();render();notify(candidate+" added · "+trait);
+};
+window.editCharacter=function(id){let s=active(),c=person(s,id);showModal(`<h3>Edit housemate</h3><div class="field"><label>Name</label><input id="editName" value="${esc(c.name)}"></div><div class="field"><label>Personality</label><select id="editTrait">${traits.map(t=>`<option ${t===c.trait?"selected":""}>${t}</option>`).join("")}</select></div><div class="field"><label>Fan count</label><input id="editFans" type="number" min="0" value="${c.fans}"></div><button style="width:100%" onclick="saveCharacterEdit('${id}')">Save changes</button>`)}
+window.saveCharacterEdit=function(id){let s=active(),c=person(s,id),n=$("editName").value.trim();if(!n)return notify("Name cannot be empty.");if(s.characters.some(x=>x.id!==id&&x.name.toLowerCase()===n.toLowerCase()))return notify("Name already exists.");c.name=n;c.trait=$("editTrait").value;c.fans=Math.max(0,Number($("editFans").value)||0);save();closeModal();render()}
+window.deleteCharacter=function(id){let c=person(active(),id);showModal(`<h3>Delete ${esc(c.name)}?</h3><p class="tiny">This removes the character from this season and its active cast.</p><div class="actions"><button class="secondary" onclick="closeModal()">Cancel</button><button class="danger" onclick="confirmDeleteCharacter('${id}')">Delete</button></div>`)}
+window.confirmDeleteCharacter=function(id){let s=active();s.characters=s.characters.filter(c=>c.id!==id);s.characters.forEach(c=>delete c.relationships[id]);if(s.immunity===id)s.immunity=null;save();closeModal();render()}
+window.toggleFavorite=function(id){let s=active(),c=person(s,id);if(!s||!c)return;c.favorite=!c.favorite;save();render();notify(c.name+(c.favorite?" added to favorites.":" removed from favorites."))};
+window.profile=function(id){let s=active(),c=person(s,id);if(!s||!c)return;showModal(`<h3>${esc(c.name)}</h3><div class="score">${fmt(c.fans)} fans</div><div class="tiny">${esc(c.trait)}</div><div class="divider"></div><b>Public reputation</b><div class="tiny">${ensureReputation(c).labels.join(" · ")||"Perception still developing"}</div><div class="tiny">Reputation score: ${ensureReputation(c).score}</div><div class="divider"></div><b>Relationships toward housemates</b>${s.characters.filter(x=>x.id!==id).map(x=>`<div class="relationshiprow"><span>${esc(x.name)}<small class="tiny" style="display:block">${relLabel(c.relationships[x.id]||0)}</small></span><b class="${(c.relationships[x.id]||0)>=0?"goodtext":"badtext"}">${(c.relationships[x.id]||0)>0?"+":""}${c.relationships[x.id]||0}</b></div>`).join("")||"<p class='tiny'>No other housemates.</p>"}<div class="divider"></div><b>Recent interaction history</b>${c.memory.slice(-8).reverse().map(m=>`<div class="relationshiprow"><span class="tiny">Day ${m.day} · ${esc(name(s,m.target))}</span><b class="${m.delta>=0?"goodtext":"badtext"}">${m.delta>0?"+":""}${m.delta}</b></div>`).join("")||"<p class='tiny'>No interactions yet.</p>"}`)}
+
+const PERCEPTION_LABELS=["Fan Favorite","Funny / Entertaining","Strategic Player","Underdog","Controversial","Villain","Genuine / Authentic","Misunderstood","Lovable","Dramatic","Boring / Invisible","House Leader","Social Butterfly","Complicated"];
+function ensureReputation(c){if(!c.reputation)c.reputation={score:0,labels:[],history:[]};return c.reputation}
+function updatePerceptions(s,items){
+ const totals={};cast(s).forEach(c=>totals[c.id]={good:0,bad:0,social:0,strategy:0,drama:0,events:0});
+ items.forEach(e=>{
+  let ids=e.participantIds||[e.actorId,e.targetId].filter(Boolean);
+  ids.forEach(id=>{if(!totals[id])return;totals[id].events++;if((e.delta||0)>0)totals[id].good++;if((e.delta||0)<0)totals[id].bad++;if(/SOCIAL|FRIENDSHIP|KINDNESS|SUPPORT/.test(e.category||""))totals[id].social++;if(/STRATEGY|LOYALTY/.test(e.category||""))totals[id].strategy++;if(/CONFLICT|GOSSIP|BETRAYAL|DRAMA/.test(e.category||""))totals[id].drama++});
+ });
+ cast(s).forEach(c=>{
+  let t=totals[c.id],r=ensureReputation(c),change=(t.good*2+t.social+t.strategy-t.bad*2-t.drama)+Math.round(Math.random()*5-2);
+  r.score=clamp(Math.round(r.score*.88+change),-100,100);
+  let labels=[];
+  if(c.fans>=(Math.max(1,...cast(s).map(x=>x.fans))*.78))labels.push("Fan Favorite");
+  if(t.social>=2)labels.push("Social Butterfly");
+  if(t.strategy>=1||c.trait==="Strategic")labels.push("Strategic Player");
+  if(t.drama>=2)labels.push("Controversial");
+  if(t.bad>=2&&r.score<0)labels.push("Villain");
+  if(t.good>=2||c.trait==="Friendly"||c.trait==="Loyal")labels.push("Lovable");
+  if(t.events===0)labels.push("Boring / Invisible");
+  if(t.drama>=1&&t.good>=1)labels.push("Complicated");
+  if(r.score>20&&t.good>=1)labels.push("Genuine / Authentic");
+  if(t.drama>=1)labels.push("Dramatic");
+  if(c.trait==="Charismatic")labels.push("Funny / Entertaining");
+  if(c.trait==="Competitive"&&c.fans<Math.max(1,...cast(s).map(x=>x.fans))*.5)labels.push("Underdog");
+  if(c.trait==="Manipulative"&&t.strategy)labels.push("Misunderstood");
+  if(c.trait==="Charismatic"||c.trait==="Loyal")labels.push("House Leader");
+  r.labels=[...new Set(labels)].slice(0,5);
+  r.history.push({day:s.day,score:r.score,labels:[...r.labels]});
+  // Strong but unpredictable fan response to the evolving public reputation.
+  let magnitude=weightedPick([150,350,700,1200,2200,4000],[15,25,25,20,12,3]);
+  let swing=.45+Math.random()*1.1,repFan=Math.round(magnitude*(r.score/100)*swing);
+  if(Math.random()<.13)repFan*=-1;
+  c.fans=Math.max(0,c.fans+repFan);
+ });
+}
+const groupTemplates=[
+ ["Group bonding and conversations","SOCIAL","The group shared stories and got to know one another better.",3],
+ ["Group laughter and jokes","FRIENDSHIP","A burst of laughter brought the group together.",3],
+ ["Group arguments","CONFLICT","A group discussion turned into a heated argument.",-4],
+ ["Gossip about an absent housemate","GOSSIP","The group discussed an absent housemate, and trust became complicated.",-3],
+ ["Housemates excluding someone","EXCLUSION","The group left someone out, creating hurt feelings.",-4],
+ ["Group alliances and secret discussions","STRATEGY","The group held a private strategy discussion.",1],
+ ["Group celebrations","FRIENDSHIP","The group celebrated a small house milestone together.",4],
+ ["Group disagreements and divided opinions","CONFLICT","The group split into opposing sides during a disagreement.",-3],
+ ["Someone defending another housemate","LOYALTY","One housemate stood up for another in front of the group.",4],
+ ["Group reconciliation after conflict","RECONCILIATION","The group tried to repair tension and move forward.",4],
+ ["Group games and activities","SOCIAL","The group played a game and enjoyed some friendly competition.",3],
+ ["Group cooking and helping","SUPPORT","The group cooked together and helped with house duties.",4]
+];
+function generateGroupInteraction(s,day){
+ let people=cast(s);if(people.length<2)return null;
+ let count=Math.min(people.length,Math.random()<.12?Math.min(people.length,6):2+Math.floor(Math.random()*Math.min(4,people.length-1)));
+ let group=[...people].sort(()=>Math.random()-.5).slice(0,count),template=groupTemplates[Math.floor(Math.random()*groupTemplates.length)];
+ let [label,cat,desc,base]=template,participants=group.map(c=>c.name);
+ let target=group[Math.floor(Math.random()*group.length)];
+ group.forEach(a=>group.filter(b=>b.id!==a.id).forEach(b=>{
+  let mutual=Math.random()<.55,personal=base+(Math.floor(Math.random()*5)-2);
+  if(a.trait==="Hot-tempered"&&personal<0)personal-=2;
+  if(a.trait==="Friendly"&&personal>0)personal+=1;
+  a.relationships[b.id]=clamp((a.relationships[b.id]||0)+personal,-100,100);
+  if(mutual)b.relationships[a.id]=clamp((b.relationships[a.id]||0)+personal,-100,100);
+  a.memory.push({day,target:b.id,delta:personal,cat,verb:"joined a group interaction",mutual,group:true});
+ }));
+ let actor=group[0],targetName=target.id===actor.id?group[1].name:target.name;
+ let event={category:"GROUP · "+label.toUpperCase(),actor:actor.name,target:targetName,actorId:actor.id,targetId:target.id,participantIds:group.map(c=>c.id),participants,verb:"joined a group interaction with",description:desc+" Participants: "+participants.join(", ")+". Relationship reactions varied individually.",delta:base,fan:0,mutual:false,group:true};
+ group.forEach(c=>{let f=Math.round((Math.abs(base)*80+Math.random()*500)*(base>=0?1:-1));c.fans=Math.max(0,c.fans+f)});
+ return event;
+}
+function renderPerception(s){
+ let scr=$("screen");
+ scr.innerHTML=`<div class="sectionhead"><div><h2>Public Perception</h2><div class="sub">Audience opinions are visible to you only. Housemates never see these labels or fan statistics.</div></div></div>
+ ${cast(s).slice().sort((a,b)=>ensureReputation(b).score-ensureReputation(a).score).map(c=>{let r=ensureReputation(c);return `<div class="panel"><div class="row between"><b>${c.favorite?"★ ":""}${esc(c.name)}</b><span class="pill ${r.score>=0?"green":"red"}">${r.score>0?"+":""}${r.score} reputation</span></div><div class="tiny">${esc(c.trait)} · ${fmt(c.fans)} fans</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px">${r.labels.length?r.labels.map(x=>`<span class="pill">${esc(x)}</span>`).join(""):'<span class="tiny">Perception still developing</span>'}</div><div class="tiny" style="margin-top:8px">Latest public sentiment updates on Day ${r.history?.at(-1)?.day??"—"}.</div></div>`}).join("")||'<div class="empty">Add housemates to begin building public perception.</div>'}
+ <p class="tiny">Perception develops automatically from daily interactions, group events, challenges, conflicts and voting outcomes. Labels may change as the season progresses.</p>`;
+}
+
+function renderFinaleTab(s){
+ let scr=$("screen");
+ if(!s){scr.innerHTML='<div class="empty">Create or select a season first.</div>';return}
+ if(s.finale){renderFinale(s);return}
+ let v=s.eviction;
+ let revealComplete=!!(v&&v.finalized&&(v.revealIndex||0)>=v.results.length);
+ let voteInProgress=!!(v&&!v.finalized);
+ let revealPending=!!(v&&v.finalized&&!revealComplete);
+ let remaining=cast(s).length;
+ let status=voteInProgress?"A regular public vote is still active. Complete the vote and reveal the eviction results first.":revealPending?"Finish revealing the eviction results first.":remaining<2?"At least two housemates must remain to start a finale.":"Choose how many remaining housemates will compete in the finale.";
+ scr.innerHTML=`<div class="sectionhead"><div><h2>Finale Setup</h2><div class="sub">Configure and launch the season finale independently of the regular Public Vote tab.</div></div><span class="pill gold">👑 FINALE</span></div>
+ <div class="panel"><b>Finalist configuration</b><p class="tiny">${status}</p>
+ <div class="field"><label>Number of finalists</label><input id="finalistCount" type="number" inputmode="numeric" min="2" max="${Math.max(2,remaining)}" value="${Math.min(s.finalistCount||3,remaining)}" ${voteInProgress||revealPending||remaining<2||s.ended?"disabled":""}></div>
+ <button style="width:100%" onclick="beginFinale()" ${voteInProgress||revealPending||remaining<2||s.ended?"disabled":""}>BEGIN FINALE</button></div>
+ <div class="panel"><b>Voting rules</b><p class="tiny">Audience votes for their favorite finalist to WIN. Fanbases of both active and evicted housemates contribute to the simulated audience vote. Percentages fluctuate each finale day.</p></div>
+ ${s.eviction?.finalized?`<div class="tiny">The completed regular eviction round will not block the finale. You can start the finale here without clearing the previous public vote.</div>`:""}
+ `;
+}
+function renderFinale(s){
+ let f=s.finale,scr=$("screen");
+ if(f.stage==="voting"){
+  let ids=f.contestants||f.finalists;
+  scr.innerHTML=`<div class="sectionhead"><div><h2>Grand Finale</h2><div class="sub">Day ${f.day} of ${f.duration} · Audience voting to WIN</div></div><span class="pill green">LIVE</span></div>
+  <div class="panel"><b>Who deserves to win?</b><p class="tiny">The audience votes for their favorite among all remaining housemates. Names are hidden until the reveal. The top ${f.finalistCount||f.finalists.length} vote-getters will receive final placements.</p></div>
+  ${ids.map((id,i)=>`<div class="voteitem"><div class="votehead"><b>Housemate ${String.fromCharCode(65+i)}</b><b>${fmt(f.counts[i])} votes · ${f.percentages[i].toFixed(1)}%</b></div><div class="meter"><i style="width:${f.percentages[i]}%"></i></div></div>`).join("")}
+  <button style="width:100%;margin-top:12px" onclick="closeFinaleVoting()" ${f.day<f.duration?"disabled":""}>CLOSE FINAL VOTE & REVEAL PLACEMENTS</button>`;
+ }else if(f.stage==="reveal"){
+  let r=f.results[f.revealIndex];
+  let placeText=r.unplaced?"UNPLACED":r.place===1?"🏆 WINNER":r.place===2?"2ND PLACE":r.place===3?"3RD PLACE":r.place+"TH PLACE";
+  scr.innerHTML=`<div class="sectionhead"><div><h2>Finale Night</h2><div class="sub">Unplaced housemates first, then finalists from lowest placement to winner.</div></div><span class="pill gold">${f.revealIndex+1} / ${f.results.length}</span></div><div class="panel" style="text-align:center;padding:30px 15px"><div class="tiny">${r.unplaced?"DID NOT MAKE THE FINAL PLACEMENTS":"FINAL PLACEMENT"}</div><div style="font-size:27px;font-weight:900;margin:15px">${markedName(s,r.id)}</div><div class="score">${placeText}</div><div class="tiny">${fmt(r.votes)} audience votes · ${r.pct.toFixed(1)}%</div></div><button style="width:100%" onclick="revealFinalePlacement()">${f.revealIndex===f.results.length-1?"COMPLETE SEASON":"REVEAL NEXT HOUSEMATE →"}</button>`;
+ }else{
+  scr.innerHTML=`<div class="sectionhead"><div><h2>${esc(s.name)} · Winner</h2><div class="sub">The season has concluded and is archived.</div></div><span class="pill gold">CHAMPION</span></div><div class="panel" style="text-align:center;padding:28px"><div style="font-size:38px">🏆</div><div class="score">${esc(name(s,f.winner))}</div><b>Season Winner</b><p class="tiny">${fmt(person(s,f.winner)?.fans||0)} fans at the end of the season</p></div><h3>Final placements</h3>${f.results.map(r=>`<div class="event"><b>${r.unplaced?"UNPLACED":r.place+". "+markedName(s,r.id)}</b><div class="tiny">${fmt(r.votes)} votes · ${r.pct.toFixed(1)}%</div></div>`).join("")}<button style="width:100%" onclick="createNewSeasonFromArchive()">CREATE A NEW SEASON</button>`;
+ }
+}
+window.beginFinale=function(){
+ let s=active();if(!s||s.ended)return;
+ if(s.eviction&&!s.eviction.finalized)return notify("Finish the regular public vote before starting the finale.");
+ if(s.eviction?.finalized&&(s.eviction.revealIndex||0)<s.eviction.results.length)return notify("Reveal all eviction results before starting the finale.");
+ let contestants=cast(s);
+ let count=clamp(parseInt($("finalistCount")?.value)||3,2,contestants.length);
+ if(contestants.length<count)return notify("Not enough housemates for that many finalists.");
+ s.finalistCount=count;
+ let audiencePool=s.characters.reduce((sum,c)=>sum+Math.max(0,c.fans||0),0);
+ let raw=contestants.map(candidate=>{
+  let rep=ensureReputation(candidate).score;
+  let selfSupport=(candidate.fans||0)*(.35+Math.random()*.25);
+  let otherFanSupport=s.characters.filter(c=>c.id!==candidate.id).reduce((sum,fanbase)=>{
+   let affinity=(fanbase.relationships?.[candidate.id]||0);
+   let preference=clamp(.42+affinity/220+Math.random()*.38,.08,.95);
+   return sum+(fanbase.fans||0)*preference*(.12+Math.random()*.12);
+  },0);
+  let independentSwing=.72+Math.random()*.56;
+  return Math.max(1,(selfSupport+otherFanSupport+audiencePool*.015)*(1+rep/300)*independentSwing);
+ });
+ let counts=raw.map(x=>Math.max(1,Math.round(x))),sum=counts.reduce((a,b)=>a+b,0);
+ s.finale={stage:"voting",contestants:contestants.map(c=>c.id),finalistCount:count,finalists:contestants.map(c=>c.id),day:1,duration:3,counts,percentages:counts.map(x=>x/sum*100)};
+ s.history.push({day:s.day,type:"Grand Finale",summary:"The grand finale audience vote began with "+contestants.length+" remaining housemates; the top "+count+" will receive final placements."});
+ save();render();notify("The grand finale has begun!");
+};
+window.closeFinaleVoting=function(){
+ let s=active(),f=s?.finale;if(!f||f.stage!=="voting"||f.day<f.duration)return;
+ let ids=f.contestants||f.finalists,sum=f.counts.reduce((a,b)=>a+b,0)||1;
+ let ranked=ids.map((id,i)=>({id,votes:f.counts[i],pct:f.counts[i]/sum*100})).sort((a,b)=>b.pct-a.pct);
+ let finalists=ranked.slice(0,f.finalistCount||f.finalists.length);
+ let unplaced=ranked.slice(f.finalistCount||f.finalists.length).sort((a,b)=>a.pct-b.pct)
+  .map(r=>({...r,unplaced:true,place:null}));
+ let placed=finalists.slice().reverse().map((r,i,arr)=>({...r,unplaced:false,place:arr.length-i}));
+ f.finalists=finalists.map(r=>r.id);
+ f.results=[...unplaced,...placed];
+ f.winner=ranked[0].id;f.revealIndex=0;f.stage="reveal";save();render();
+};
+window.revealFinalePlacement=function(){
+ let s=active(),f=s?.finale;if(!f||f.stage!=="reveal")return;
+ f.revealIndex++;
+ if(f.revealIndex>=f.results.length){
+  f.stage="complete";s.winner=f.winner;s.ended=true;
+  s.history.push({day:s.day,type:"Season winner",summary:name(s,f.winner)+" won "+s.name+"."});
+ }
+ save();render();
+};
+window.createNewSeasonFromArchive=function(){
+ let n="Season "+(db.sessions.length+1),s=newSeason(n);db.sessions.push(s);db.active=s.id;view="events";save();render();notify("New season created. Add your housemates to begin.");
+};
+function renderRelationships(s){
+ let scr=$("screen");scr.innerHTML=`<div class="sectionhead"><div><h2>Relationships</h2><div class="sub">Each housemate has their own feelings toward everyone else.</div></div></div><div class="panel"><p class="tiny">Positive scores mean they like the other person. Negative scores mean tension or dislike. Scores are directional, so feelings do not have to be mutual.</p></div>${cast(s).map(c=>`<div class="panel"><b>${c.favorite?"★ ":""}${esc(c.name)}</b>${cast(s).filter(x=>x.id!==c.id).map(x=>{let v=c.relationships[x.id]||0;return `<div class="relationshiprow"><span>${esc(x.name)}<small class="tiny" style="display:block">${relLabel(v)}</small></span><b class="${v>=0?"goodtext":"badtext"}">${v>0?"+":""}${v}</b></div>`}).join("")}</div>`).join("")||`<div class="empty">No housemates yet.</div>`}`;
+}
+function renderHistory(s){
+ let scr=$("screen");if(!s){scr.innerHTML=`<div class="sectionhead"><h2>Season History</h2></div><div class="empty">Select a season first.</div>`;return}
+ scr.innerHTML=`<div class="sectionhead"><div><h2>Season History</h2><div class="sub">Major moments from this season.</div></div></div>${s.history.length?[...s.history].reverse().map(h=>`<div class="event"><div class="eventtop"><span class="tag">${esc(h.type)}</span><span class="tiny">DAY ${h.day}</span></div>${esc(h.summary)}</div>`).join(""):`<div class="empty">Season milestones will appear here.</div>`}`;
+}
+function renderManager(){
+ view="manager";document.querySelectorAll(".navbtn").forEach(b=>b.classList.remove("active"));let scr=$("screen");
+ scr.innerHTML=`<div class="sectionhead"><div><h2>Season Manager</h2><div class="sub">Create, switch, archive, or delete seasons.</div></div></div><div class="panel"><div class="field"><label>New season name</label><input id="newSeasonName" placeholder="e.g. Season 1"></div><button style="width:100%" onclick="createSeason()">＋ Create New Season</button></div><div class="panel"><h3>Your seasons (${db.sessions.length})</h3>${db.sessions.length?db.sessions.map(s=>`<div class="sessionrow"><div class="grow"><b>${esc(s.name)}</b><small>Day ${s.day} · ${cast(s).length} remaining · ${s.ended?"Ended":"Active"}</small></div><span class="pill ${s.ended?"":"green"}">${s.ended?"ENDED":"ACTIVE"}</span><button class="small secondary" onclick="switchSeason('${s.id}')">Open</button><button class="small danger" onclick="deleteSeason('${s.id}')">×</button></div>`).join(""):`<div class="empty">No seasons created yet.</div>`}</div>${active()?`<div class="panel"><h3>Current season</h3><div class="actions"><button class="secondary" onclick="exportSeason()">Export backup</button><button class="secondary" onclick="endSeason()" ${active().ended?"disabled":""}>End session</button></div></div>`:""}`;
+}
+window.createSeason=function(){let n=$("newSeasonName").value.trim();if(!n)return notify("Enter a season name.");let s=newSeason(n);db.sessions.push(s);db.active=s.id;view="events";save();render();notify("Season created.")};
+window.switchSeason=function(id){db.active=id;view="events";save();render()};
+window.deleteSeason=function(id){let s=db.sessions.find(x=>x.id===id);showModal(`<h3>Delete ${esc(s.name)}?</h3><p class="tiny">This permanently deletes the season and all its records from this browser.</p><div class="actions"><button class="secondary" onclick="closeModal()">Cancel</button><button class="danger" onclick="confirmDeleteSeason('${id}')">Delete season</button></div>`)}
+window.confirmDeleteSeason=function(id){db.sessions=db.sessions.filter(s=>s.id!==id);if(db.active===id)db.active=db.sessions[0]?.id||null;save();closeModal();renderManager();renderTopOnly()}
+function renderTopOnly(){let s=active();$("seasonName").textContent=s?s.name:"NO ACTIVE SEASON";$("dayStat").textContent=s?"DAY "+String(s.day).padStart(2,"0"):"—";$("castStat").textContent=s?cast(s).length:0}
+window.endSeason=function(){let s=active();if(!s)return;showModal(`<h3>End ${esc(s.name)}?</h3><p class="tiny">This archives the season. Its records remain available, but it cannot advance.</p><div class="actions"><button class="secondary" onclick="closeModal()">Cancel</button><button onclick="confirmEndSeason()">End session</button></div>`)}
+window.confirmEndSeason=function(){let s=active();s.ended=true;save();closeModal();render();notify("Season archived.")};
+window.exportSeason=function(){let s=active();if(!s)return;let blob=new Blob([JSON.stringify(s,null,2)],{type:"application/json"}),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=(s.name.replace(/[^a-z0-9]/gi,"_")||"season")+".json";a.click();URL.revokeObjectURL(u)};
+function showModal(html){$("modalRoot").innerHTML=`<div class="modalbg" onclick="if(event.target===this)closeModal()"><div class="modal">${html}</div></div>`}
+function closeModal(){$("modalRoot").innerHTML=""}
+window.closeModal=closeModal;
+$("managerBtn").addEventListener("click",()=>{renderManager();renderTopOnly()});
+$("homeBtn").addEventListener("click",()=>setView("events"));
+$("nextDayBtn").addEventListener("click",()=>{let s=active();if((s?.eviction&&!s.eviction.finalized)||s?.finale?.stage==="voting")advanceVoteDay();else advanceDay()});
+document.querySelector(".bottomnav").addEventListener("click",e=>{let b=e.target.closest("[data-view]");if(b)setView(b.dataset.view)});
+render();
+})();
+</script>
+</body></html>
